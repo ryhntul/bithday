@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Game</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* BACKGROUND VIDEO */
+.bg-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+
+/* SCREEN CENTER FIX */
+.screen {
+  display: none;
+  width: 100%;
+  height: 100vh;
+  justify-content: center;
+  align-items: center;
+}
+
+.active {
+  display: flex;
+}
+
+/* CARD */
+.card {
+  width: 85%;
+  max-width: 320px;
+  padding: 25px;
+  border-radius: 25px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.2);
+  text-align: center;
+  color: white;
+}
+
+button {
+  cursor: pointer;
+  z-index: 10;
+}
+
+/* BUTTON */
+button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 12px;
+  color: white;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+}
+
+/* CAKE */
+.cake {
+  font-size: 65px;
+  cursor: pointer;
+}
+
+/* SLIDER */
+.slider {
+  display: none;
+  overflow: hidden;
+  width: 100%;
+}
+
+.slides {
+  display: flex;
+  transition: transform 0.4s ease;
+}
+
+.slides img {
+  width: 100%;
+  border-radius: 15px;
+}
+
+/* VIDEO */
+video {
+  width: 100%;
+  height: 100vh;
+  object-fit: cover;
+}
+</style>
+</head>
+
+<body>
+
+<!-- BG VIDEO -->
+<video class="bg-video" autoplay muted loop playsinline>
+  <source src="bg.mp4">
+</video>
+
+<!-- MUSIC -->
+<audio id="music" loop>
+  <source src="bg.mp3">
+</audio>
+
+<!-- STEP 1 -->
+<div class="screen active" id="step1">
+  <div class="card">
+    <h2>🎉 turn 21st</h2>
+    <button onclick="startMusic(); next(2)">start</button>
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="screen" id="step2">
+  <div class="card">
+    <h3>nak start game tak? 😆</h3>
+    <button onclick="next(3)">yes hehe</button>
+    <button onclick="alert('tak boleh tekan no 😝')">no</button>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="screen" id="step3">
+  <div class="card">
+    <h3>ready… 👀</h3>
+    <button onclick="next(4)">next</button>
+  </div>
+</div>
+
+<!-- STEP 4 -->
+<div class="screen" id="step4">
+  <div class="card">
+    <h3>cut the cake 🎂</h3>
+
+    <div class="cake" onclick="cutCake()">🎂</div>
+
+    <div class="slider" id="slider">
+      <div class="slides" id="slides">
+        <img src="1.jpeg">
+        <img src="2.jpeg">
+        <img src="3.jpeg">
+        <img src="4.jpeg">
+      </div>
+    </div>
+
+    <p id="wish" style="display:none; font-size:14px;">
+      happy 21st birthday 🤍 i hope you always happy and get everything you deserve 💌
+    </p>
+
+    <button id="nextBtn" style="display:none;" onclick="next(5)">next</button>
+  </div>
+</div>
+
+<!-- STEP 5 -->
+<div class="screen" id="step5">
+  <div class="card">
+    <h3>awak nak apa dari saya? 💭</h3>
+
+    <form action="https://formspree.io/f/xykllapg" method="POST" onsubmit="return validateForm()">
+      <input type="text" id="answer" name="gift" placeholder="type..." />
+      <button type="submit" onclick="goVideo(event)">submit</button>
+    </form>
+  </div>
+</div>
+
+<!-- STEP 6 -->
+<div class="screen" id="step6">
+  <video id="finalVid" muted playsinline>
+    <source src="b.mp4">
+  </video>
+</div>
+
+<script>
+function next(step){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + step).classList.add('active');
+}
+
+/* MUSIC */
+function startMusic(){
+  document.getElementById("music").play().catch(()=>{});
+}
+
+/* CAKE */
+function cutCake(){
+  document.querySelector('.cake').innerHTML = "🍰";
+
+  document.getElementById("slider").style.display = "block";
+  document.getElementById("wish").style.display = "block";
+  document.getElementById("nextBtn").style.display = "block";
+
+  enableSwipe();
+}
+
+/* SWIPE SLIDER */
+let current = 0;
+function enableSwipe(){
+  const slides = document.getElementById("slides");
+  let startX = 0;
+
+  slides.addEventListener("touchstart", e => {
+    startX = e.touches[0].clientX;
+  });
+
+  slides.addEventListener("touchend", e => {
+    let endX = e.changedTouches[0].clientX;
+
+    if(endX < startX - 50){
+      current = Math.min(current + 1, 3);
+    } else if(endX > startX + 50){
+      current = Math.max(current - 1, 0);
+    }
+
+    slides.style.transform = "translateX(-" + (current * 100) + "%)";
+  });
+}
+
+/* FORM VALIDATE */
+function validateForm(){
+  let val = document.getElementById("answer").value;
+  if(val.trim() === ""){
+    alert("kena isi dulu 😆");
+    return false;
+  }
+  return true;
+}
+
+/* VIDEO AUTO PLAY */
+function goVideo(e){
+  e.preventDefault();
+
+  document.getElementById("music").pause();
+
+  setTimeout(()=>{
+    next(6);
+
+    let v = document.getElementById("finalVid");
+    v.muted = true;
+    v.play().then(()=>{
+      v.muted = false; // buka sound lepas play
+    }).catch(()=>{});
+
+  }, 300);
+}
+</script>
+
+</body>
+</html>
